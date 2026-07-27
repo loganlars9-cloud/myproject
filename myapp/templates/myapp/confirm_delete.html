@@ -1,0 +1,11 @@
+{% extends "myapp/base.html" %}
+{% block title %}Delete {{ object.field_name }}{% endblock %}
+{% block content %}
+<h1>Delete "{{ object.field_name }}"?</h1>
+<p>This action cannot be undone.</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm Delete</button>
+    <a href="{% url 'myapp:my-list' %}">Cancel</a>
+</form>
+{% endblock %}

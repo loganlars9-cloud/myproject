@@ -1,0 +1,17 @@
+{% extends "myapp/base.html" %}
+{% block content %}
+<h1>Items</h1>
+<a href="{% url 'myapp:my-create' %}">Add New</a>
+{% if items %}
+<ul>{% for item in items %}
+<li><a href="{% url 'myapp:my-detail' item.pk %}">{{ item.field_name }}</a>
+    <a href="{% url 'myapp:my-update' item.pk %}">Edit</a>
+    <a href="{% url 'myapp:my-delete' item.pk %}">Delete</a></li>
+{% endfor %}</ul>
+{% if is_paginated %}
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+{% endif %}
+{% else %}<p>No items found.</p>{% endif %}
+{% endblock %}

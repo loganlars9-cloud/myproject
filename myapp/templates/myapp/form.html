@@ -1,0 +1,11 @@
+{% extends "myapp/base.html" %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} Item{% endblock %}
+{% block content %}
+<h1>{% if form.instance.pk %}Edit {{ form.instance.field_name }}{% else %}Create Item{% endif %}</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{% if form.instance.pk %}Update{% else %}Create{% endif %}</button>
+    <a href="{% url 'myapp:my-list' %}">Cancel</a>
+</form>
+{% endblock %}
