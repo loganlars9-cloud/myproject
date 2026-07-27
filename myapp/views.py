@@ -4,8 +4,17 @@ from django.views.generic import (
 )
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
-from .models import MyModel
+from .models import MyModel, Post
 from .forms import MyForm
+
+
+class PostListView(ListView):
+    model = Post
+    template_name = 'myapp/post_list.html'
+    context_object_name = 'posts'
+
+    def get_queryset(self):
+        return Post.objects.select_related('author', 'author__profile')
 
 
 class MyModelListView(ListView):
