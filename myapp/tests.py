@@ -1,7 +1,7 @@
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth.models import User
-from .models import MyModel
+from .models import MyModel, Profile, Post
 
 
 class MyModelCRUDTests(TestCase):
@@ -200,3 +200,59 @@ class DeleteViewTests(MyModelCRUDTests):
         url = reverse('myapp:my-delete', args=[9999])
         response = self.client.get(url)
         self.assertEqual(response.status_code, 404)
+
+
+class PostAvatarIntegrationTests(TestCase):
+    """Full integration of Post + Profile + the avatar partial."""
+
+    def setUp(self):
+        self.client = Client()
+        self.list_url = reverse('myapp:post-list')
+
+        # Author with a profile image -> <img> branch of the avatar partial.
+        self.author_with_image = User.objects.create_user(
+            username='logan', password='testpass123'
+        )
+        Profile.objects.create(
+            user=self.author_with_image, image='profiles/logan.png'
+        )
+        self.post_with_image = Post.objects.create(
+            author=self.author_with_image,
+            title='First Post',
+            content='Hello world',
+        )
+
+        # Author without an image -> fallback initial branch.
+        self.author_no_image = User.objects.create_user(
+            username='sam', password='testpass123'
+        )
+        Profile.objects.create(user=self.author_no_image)
+        self.post_no_image = Post.objects.create(
+            author=self.author_no_image,
+            title='Second Post',
+            content='No avatar',
+        )
+
+    def test_post_list_returns_200(self):
+        response = self.client.get(self.list_url)
+        self.assertEqual(response.status_code, 200)
+
+    def test_post_list_uses_expected_templates(self):
+        response = self.client.get(self.list_url)
+        self.assertTemplateUsed(response, 'myapp/post_list.html')
+        self.assertTemplateUsed(response, 'myapp/_author_avatar.html')
+
+    def test_avatar_renders_image_when_present(self):
+        response = self.client.get(self.list_url)
+        self.assertContains(response, 'src="/media/profiles/logan.png"')
+        self.assertContains(response, "class='logo3'")
+
+    def test_avatar_renders_fallback_initial_when_no_image(self):
+        response = self.client.get(self.list_url)
+        # 'sam' -> first initial 's' inside the fallback <div>.
+        self.assertContains(response, 'padding-top: 25%">s</p>')
+
+    def test_post_list_shows_all_posts(self):
+        response = self.client.get(self.list_url)
+        self.assertContains(response, 'First Post')
+        self.assertContains(response, 'Second Post')
